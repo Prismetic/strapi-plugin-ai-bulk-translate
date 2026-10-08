@@ -1,3 +1,5 @@
+<img src="assets/ai-bulk-translate-logo.png" alt="AI Bulk Translate" width="128">
+
 # AI Bulk Translate for Strapi 5
 
 Translate content into your other locales in bulk, using the LLM provider of your choice, with
