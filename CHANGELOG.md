@@ -2,6 +2,17 @@
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **The system prompt limit is configurable as `systemPromptMaxLength`.** The settings page
+  rejected any prompt over 4000 characters, which a house terminology list outgrows quickly: one
+  term with its translations into three languages is a line of about 80 characters, so 50 terms
+  plus the formatting rules no longer fit. The default stays 4000, so nothing changes for an
+  installation that does not set it. A value that is not a whole number of at least 1 stops
+  Strapi at startup rather than surfacing later as a settings page that refuses every prompt.
+
 ## 1.2.1
 
 Housekeeping for the marketplace listing. Nothing in the plugin's behaviour changes.

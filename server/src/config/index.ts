@@ -18,19 +18,27 @@ export const DEFAULT_SYSTEM_PROMPT = [
 export const DEFAULT_TEMPERATURE = 0.2;
 
 /**
+ * Long enough for a house brief, short enough that a prompt this size is still a deliberate choice
+ * rather than a paste accident. A host that keeps a terminology list in the prompt outgrows it and
+ * raises `systemPromptMaxLength`.
+ */
+export const DEFAULT_SYSTEM_PROMPT_MAX_LENGTH = 4000;
+
+/**
  * Bounds on the admin-editable settings, enforced server-side in `validation/settings.ts`.
  *
  * `temperature` matches the range this plugin's `validator` already imposes on `config/plugins.ts`,
  * so the two routes to the same value cannot disagree about what is acceptable.
  */
 export const TEMPERATURE_RANGE = { min: 0, max: 2 } as const;
-export const SYSTEM_PROMPT_MAX_LENGTH = 4000;
 
 export default {
   default: () => ({
     /** Steers tone and formatting rules. Editable from the settings page. */
     systemPrompt: DEFAULT_SYSTEM_PROMPT,
     temperature: DEFAULT_TEMPERATURE,
+    /** Longest system prompt the settings page accepts, in characters. */
+    systemPromptMaxLength: DEFAULT_SYSTEM_PROMPT_MAX_LENGTH,
     /**
      * Ceiling for one model request, in estimated tokens. Sized well below any provider's context
      * window: the point is predictable request sizes and useful chunk boundaries, not squeezing a
@@ -52,7 +60,13 @@ export default {
   }),
 
   validator(config: Record<string, unknown>) {
-    const { temperature, maxDocumentsPerRun, maxConcurrency, jobRetentionDays } = config;
+    const {
+      temperature,
+      maxDocumentsPerRun,
+      maxConcurrency,
+      jobRetentionDays,
+      systemPromptMaxLength,
+    } = config;
 
     if (
       jobRetentionDays !== undefined &&
@@ -62,6 +76,17 @@ export default {
     ) {
       throw new Error(
         'ai-bulk-translate: jobRetentionDays must be a whole number of days, at least 1.'
+      );
+    }
+
+    if (
+      systemPromptMaxLength !== undefined &&
+      (typeof systemPromptMaxLength !== 'number' ||
+        !Number.isInteger(systemPromptMaxLength) ||
+        systemPromptMaxLength < 1)
+    ) {
+      throw new Error(
+        'ai-bulk-translate: systemPromptMaxLength must be a whole number of characters, at least 1.'
       );
     }
 
