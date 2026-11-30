@@ -400,6 +400,7 @@ export default () => ({
     enabled: true,
     config: {
       temperature: 0.2,
+      systemPromptMaxLength: 4000,
       maxTokensPerRequest: 3000,
       maxDocumentsPerRun: 100,
       maxConcurrency: 3,
@@ -413,6 +414,7 @@ export default () => ({
 |---|---|---|
 | `systemPrompt` | *(the shipped translator brief)* | Steers tone and formatting rules. Editable from the settings page, which overrides this. |
 | `temperature` | `0.2` | Must be 0–2. Also editable from the settings page. |
+| `systemPromptMaxLength` | `4000` | Longest system prompt the settings page accepts, in characters. Raise it if you keep a terminology list or other long house rules in the prompt. The prompt is sent with every request on top of `maxTokensPerRequest`, which budgets only the content being translated. Whole number, minimum 1. |
 | `maxTokensPerRequest` | `3000` | Ceiling for one model request, in estimated tokens. Long fields are split across requests and rejoined. Minimum 100. |
 | `maxDocumentsPerRun` | `100` | Ceiling on entries per run, so a mis-click cannot trigger an enormous bill. Enforced server-side. |
 | `maxConcurrency` | `3` | Concurrent model requests within a run. Raise it if your provider's rate limits allow. |

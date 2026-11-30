@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { settingsUpdateSchema } from './settings';
+import { DEFAULT_SYSTEM_PROMPT_MAX_LENGTH } from '../config';
+import { createSettingsUpdateSchema } from './settings';
 
-const parse = (input: unknown) => settingsUpdateSchema.safeParse(input);
+const parse = (input: unknown, maxLength = DEFAULT_SYSTEM_PROMPT_MAX_LENGTH) =>
+  createSettingsUpdateSchema(maxLength).safeParse(input);
 
 describe('settingsUpdateSchema', () => {
   it('accepts a prompt and an in-range temperature', () => {
@@ -37,6 +39,26 @@ describe('settingsUpdateSchema', () => {
 
   it('rejects a prompt long enough to be a paste accident', () => {
     expect(parse({ systemPrompt: 'x'.repeat(4001) }).success).toBe(false);
+  });
+
+  it('accepts a prompt of exactly the limit', () => {
+    expect(parse({ systemPrompt: 'x'.repeat(4000) }).success).toBe(true);
+  });
+
+  it('honours a raised limit, for a host that keeps a terminology list in the prompt', () => {
+    expect(parse({ systemPrompt: 'x'.repeat(6000) }, 20000).success).toBe(true);
+    expect(parse({ systemPrompt: 'x'.repeat(20001) }, 20000).success).toBe(false);
+  });
+
+  it('names the configured limit in the message, so the settings page shows the right number', () => {
+    const result = parse({ systemPrompt: 'x'.repeat(101) }, 100);
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe('The system prompt cannot exceed 100 characters');
+  });
+
+  it('measures the trimmed prompt, so surrounding whitespace does not count against the limit', () => {
+    expect(parse({ systemPrompt: `  ${'x'.repeat(100)}\n` }, 100).success).toBe(true);
   });
 
   it('rejects an update that changes nothing, so a no-op cannot look like a save', () => {

@@ -1,5 +1,5 @@
 import { formatZodError } from '../validation/provider';
-import { settingsUpdateSchema } from '../validation/settings';
+import { createSettingsUpdateSchema } from '../validation/settings';
 
 import type { Context } from 'koa';
 
@@ -20,7 +20,10 @@ const settingsController = {
   },
 
   async update(ctx: Context) {
-    const parsed = settingsUpdateSchema.safeParse(ctx.request.body);
+    const maxLength = strapi.config.get(
+      'plugin::ai-bulk-translate.systemPromptMaxLength'
+    ) as number;
+    const parsed = createSettingsUpdateSchema(maxLength).safeParse(ctx.request.body);
 
     if (!parsed.success) {
       ctx.status = 400;
